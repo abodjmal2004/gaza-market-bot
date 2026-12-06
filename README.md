@@ -178,7 +178,7 @@ commit it. **Never share your `.env` file or push it to a public repository.**
 
 ## 👨‍💻 Developer
 
-**Abod Jamal** — Software Developer & Computer Science Graduate  
+**Abd Alrahman Shohada** — Software Developer & Computer Science Graduate  
 Passionate about building modern applications, clean architecture, automation, and smooth user experiences. Based in Gaza, Palestine.
 
 ### 🌐 Connect With Me
