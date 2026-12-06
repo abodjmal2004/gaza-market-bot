@@ -113,6 +113,12 @@ temp/
 client/public/__manus__/version.json
 .project-config.json
 
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
 # Packaging / tooling
 dist/
 build/
