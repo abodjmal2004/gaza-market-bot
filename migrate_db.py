@@ -1,9 +1,9 @@
 """
 هذا الملف أصبح غير مستخدم في النسخة الحالية.
 
-النسخة الحالية من telegram_bot.py تستخدم SQLite محلياً (ملف barter_hub.db)
+النسخة الحالية من gaza_market_bot/app.py تستخدم SQLite محلياً (ملف barter_hub.db)
 وليس MySQL، وكل إنشاء/تحديث الجداول يتم تلقائياً داخل دالة init_db()
-عند تشغيل telegram_bot.py مباشرة — لا حاجة لتشغيل أي ملف migration منفصل.
+عند تشغيل البوت (gaza-market-bot أو python -m gaza_market_bot) — لا حاجة لتشغيل أي ملف migration منفصل.
 
 الملف القديم كان يستخدم mysql.connector وصيغة أوامر MySQL (SHOW COLUMNS،
 ALTER TABLE ... ENUM) من نسخة سابقة كانت تعمل بقاعدة MySQL، وهذه الصيغة غير
@@ -12,4 +12,4 @@ ALTER TABLE ... ENUM) من نسخة سابقة كانت تعمل بقاعدة My
 """
 
 if __name__ == "__main__":
-    print("لا حاجة لتشغيل هذا الملف — شغّل telegram_bot.py مباشرة، وهو يهيئ قاعدة البيانات تلقائياً.")
+    print("لا حاجة لتشغيل هذا الملف — شغّل البوت مباشرة، وهو يهيئ قاعدة البيانات تلقائياً.")

@@ -38,8 +38,10 @@ nano .env
 ## 4. التشغيل
 
 ```bash
-python3 telegram_bot.py
+python3 telegram_bot.py        # أو: python -m gaza_market_bot / gaza-market-bot
 ```
+
+بديل أنظف: `pip install -e .` ثم `gaza-market-bot`.
 
 قاعدة البيانات (`barter_hub.db`) بتتنشئ تلقائياً بأول تشغيل بنفس المجلد — ما في حاجة لأي إعداد MySQL أو خطوة migration منفصلة.
 

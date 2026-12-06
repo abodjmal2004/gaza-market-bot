@@ -1,94 +1,178 @@
-# 🛒 Gaza Market Bot (Barter Hub Gaza) - Advanced Marketplace & Barter Assistant
+# 🛒 Gaza Market Bot (Barter Hub Gaza)
 
-[![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
-[![Telegram](https://img.shields.io/badge/Bot-Telegram-blue.svg)](https://core.telegram.org/bots)
+[![CI](https://github.com/abodjmal2004/gaza-market-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/abodjmal2004/gaza-market-bot/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/gaza-market-bot.svg)](https://pypi.org/project/gaza-market-bot/)
+[![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](https://www.python.org/)
 [![Framework](https://img.shields.io/badge/Framework-python--telegram--bot-green.svg)](https://python-telegram-bot.org/)
 [![Database](https://img.shields.io/badge/Database-SQLite3-lightgrey.svg)](https://www.sqlite.org/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-A comprehensive, high-performance Telegram bot designed for buying, selling, and bartering goods in Gaza. Built with **Python** and **SQLite**, this bot provides a seamless marketplace experience with an advanced administration system, secure user handling, and real-time notifications.
+A Telegram bot that lets people in Gaza publish goods for **barter or for cash**,
+browse listings by category and area, contact the seller with one tap, and report
+abusive ads. Moderators get an in-chat admin panel for categories, reports,
+broadcasts and automatic cleanup of old listings.
+
+Everything runs on a single local **SQLite** file — no external database, no web
+server, no cloud account. Data stays on your machine.
 
 ---
 
 ## 📸 Screenshots
 
 <p align="center">
-  <img src="assets/main_menu.png" width="45%" alt="Main Menu">
-  <img src="assets/admin_panel.png" width="45%" alt="Admin Panel">
+  <img src="assets/main_menu.png" width="45%" alt="Main menu">
+  <img src="assets/admin_panel.png" width="45%" alt="Admin panel">
 </p>
 
 <p align="center">
-  <img src="assets/subscription.png" width="45%" alt="Subscription System">
-  <img src="assets/stats.png" width="45%" alt="Market Statistics">
+  <img src="assets/subscription.png" width="45%" alt="Listing preview">
+  <img src="assets/stats.png" width="45%" alt="Market statistics">
 </p>
 
 ---
 
-## ✨ Key Features
+## ✨ Features
 
-### 👤 For Users
-- **Multi-Category Browsing:** Easily navigate through various categories like Food, Medical, Clothes, and Houseware.
-- **Flexible Posting:** Post items for direct cash sale or for direct barter/exchange.
-- **Direct Communication:** One-click buttons to contact sellers instantly via Telegram ID or username.
-- **Personal Dashboard:** Manage your own listings, view active ads, and delete them when sold.
-- **Location-Based Filtering:** Filter and target items by area (Gaza, North, Middle, Khan Yunis, Rafah).
+**For users**
 
-### 🛠 For Administrators
-- **Comprehensive Control Panel:** Manage categories (Add, Edit, Toggle Active/Inactive) directly from the bot.
-- **Market Analytics:** Real-time statistics on total registered users, active ads, and pending reports.
-- **Broadcast System:** Send rich broadcast messages to all marketplace users instantly.
-- **Robust Reporting System:** Integrated report handling with listing preview, user banning, and listing removal capabilities.
-- **Auto-Maintenance:** Configurable auto-deletion of old listings to keep the marketplace fresh and up-to-date.
+- Browse listings per category with previous/next navigation.
+- Publish in a guided conversation: category → area → title → description →
+  barter or sale → price/requested item → optional photo → preview → publish.
+- Optional photo on every listing (or skip it) and an instant preview before publishing.
+- One-tap contact button that opens the seller's profile or direct chat.
+- "My listings" screen to review and delete your own ads.
+- Report a listing with a reason; the developer is notified immediately.
+- Categories: food, household items, clothes and shoes, medicine and medical
+  supplies, cleaning products (editable from the admin panel).
 
----
+**For administrators** (the `DEVELOPER_ID` account, or users with the `admin` role)
 
-## 🚀 Tech Stack
-
-- **Language:** Python 3.10+
-- **Bot Framework:** [python-telegram-bot](https://github.com/python-telegram-bot/python-telegram-bot) (v20.x)
-- **Database:** SQLite3 (Local, lightning-fast, zero external configuration required)
-- **Environment Management:** `python-dotenv` for secure credential handling
-- **Background Tasks:** Asyncio-based background scheduler for automated maintenance
+- Market statistics: registered users, active listings, pending reports.
+- Category management: add, enable/disable and delete categories.
+- Broadcast a message to every registered user.
+- Review reports, preview the reported listing, delete it or ban its author.
+- Configurable auto-deletion of listings older than *N* days (checked hourly).
+- Optional mirroring of every new listing into an archive channel with a hashtag.
 
 ---
 
-## 🛠 Installation & Setup
+## 🚀 Installation
 
-### 1. Clone the Repository
+Requires **Python 3.10+**.
+
+### Install as a package
+
+```bash
+pip install gaza-market-bot
+gaza-market-bot            # or: python -m gaza_market_bot
+```
+
+> Until the first PyPI release you can install from GitHub:
+> `pip install "git+https://github.com/abodjmal2004/gaza-market-bot.git"`
+
+### Run from source (development)
+
 ```bash
 git clone https://github.com/abodjmal2004/gaza-market-bot.git
 cd gaza-market-bot
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"            # or: pip install -r requirements.txt
+cp .env.example .env               # then edit .env
+gaza-market-bot
 ```
 
-### 2. Install Dependencies
-It is recommended to use a virtual environment:
-```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
+The database file (`barter_hub.db`) is created automatically on first start.
+A step-by-step Arabic deployment guide (VPS + systemd) lives in
+[README_BOT.md](README_BOT.md).
+
+---
+
+## ⚙️ Configuration
+
+All settings are environment variables, usually provided through `.env`:
+
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `BOT_TOKEN` | ✅ | — | Bot token from [@BotFather](https://t.me/BotFather) |
+| `DEVELOPER_ID` | ✅ | — | Telegram user ID with full admin rights |
+| `ARCHIVE_CHANNEL_ID` | — | unset | Channel ID/username where published listings are mirrored; the bot must be an administrator there |
+| `DB_PATH` | — | `barter_hub.db` | Location of the SQLite database file |
+
+The bot refuses to start (with a clear message) when `BOT_TOKEN` or
+`DEVELOPER_ID` is missing.
+
+---
+
+## 💬 Usage
+
+Open the bot in Telegram and press **Start**.
+
+| Action | How |
+| --- | --- |
+| Browse goods | `📦 تصفح الأقسام والسلع` → pick a category → `⬅️` / `➡️` |
+| Publish an item | `➕ نشر سلعة جديدة` → follow the questions |
+| Manage your ads | `👤 إعلاناتي` → `🗑️ حذف هذا الإعلان` |
+| Contact a seller | `💬 تواصل مع البائع` on any listing |
+| Report a listing | `🚨 إبلاغ عن الإعلان` → write a reason |
+| Admin panel | `⚙️ لوحة الإدارة` (admins only) |
+| Back to start | `/start` or `🔙 الرئيسية` |
+
+Admin panel buttons: `📊 إحصائيات السوق`, `🚨 البلاغات الواردة`,
+`📂 إدارة الأقسام`, `📢 إرسال بث`, `🕒 مدة حذف الإعلانات`.
+
+---
+
+## 🗂 Project structure
+
+```
+gaza-market-bot/
+├── gaza_market_bot/
+│   ├── app.py            # handlers, keyboards, conversations, main()
+│   ├── config.py         # .env settings (Settings, load_settings)
+│   ├── db.py             # SQLite schema + every query helper
+│   ├── formatting.py     # HTML escaping, premium emoji, captions
+│   └── __main__.py       # python -m gaza_market_bot
+├── tests/                # pytest suite on temporary SQLite files
+├── telegram_bot.py       # backwards-compatible entry point
+├── migrate_db.py         # legacy notice (schema is created automatically)
+├── README_BOT.md         # Arabic VPS/systemd deployment guide
+└── pyproject.toml        # PEP 621 metadata, dependencies, ruff & pytest config
 ```
 
-### 3. Configure Environment Variables
-Copy the example environment file and fill in your credentials:
-```bash
-cp .env.example .env
-nano .env
-```
-**Required Variables:**
-- `BOT_TOKEN`: Your bot token from [@BotFather](https://t.me/BotFather).
-- `DEVELOPER_ID`: Your Telegram User ID.
-- `ARCHIVE_CHANNEL_ID`: (Optional) ID of a channel for archiving listings.
+Data model (SQLite): `telegramUsers`, `categories`, `listings`, `reports`,
+`botSettings` (`expiry_days`).
 
-### 4. Run the Bot
+---
+
+## 🧪 Development
+
 ```bash
-python telegram_bot.py
+pip install -e ".[dev]"
+ruff check .
+pytest -q
 ```
-*The database (`barter_hub.db`) will be initialized automatically on the first run.*
+
+The tests never contact Telegram: they exercise the database helpers against a
+temporary file and the formatting/settings logic directly.
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome — new features, bug reports, translations and
+documentation fixes. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[Code of Conduct](CODE_OF_CONDUCT.md) first, and report security issues privately
+as described in [SECURITY.md](SECURITY.md).
 
 ---
 
 ## 🔒 Security & Privacy
-This project takes security seriously. All sensitive tokens and credentials are kept strictly out of version control using `.env` and `.gitignore`. Never share your `.env` file or commit it to public repositories.
+
+`BOT_TOKEN` and other credentials live only in `.env`, which is git-ignored.
+Listings and users are stored in the local SQLite file — back it up and never
+commit it. **Never share your `.env` file or push it to a public repository.**
 
 ---
 
