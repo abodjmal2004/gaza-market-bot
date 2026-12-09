@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/banner.png" alt="gaza-market-bot" width="100%"></p>
+
 # 🛒 Gaza Market Bot (Barter Hub Gaza)
 
 [![CI](https://github.com/abodjmal2004/gaza-market-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/abodjmal2004/gaza-market-bot/actions/workflows/ci.yml)
