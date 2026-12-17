@@ -43,7 +43,7 @@ ARCHIVE_CHANNEL_ID = settings.archive_channel_id
 # الكاش
 # ---------------------------------------------------------------------------
 MEMORY_CACHE = {"categories": {"data": None, "time": 0}}
-CACHE_TTL = 30
+CACHE_TTL = 30; PAGE_SIZE = 5  # listings per page
 
 def invalidate_cache():
     MEMORY_CACHE["categories"]["data"] = None
@@ -197,15 +197,68 @@ async def show_item(update: Update, context: ContextTypes.DEFAULT_TYPE):
     else:
         await safe_edit(update, text, reply_markup=InlineKeyboardMarkup(kb))
 
+async def show_page(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    browse = context.user_data.get("browse") or {"cid": None, "page": 0}
+    page = browse.get("page", 0)
+    items, total = db.get_active_listings_page(browse.get("cid"), page=page, page_size=PAGE_SIZE)
+    pages = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
+    if total and page >= pages:
+        page = pages - 1
+        browse["page"] = page
+        items, total = db.get_active_listings_page(browse.get("cid"), page=page, page_size=PAGE_SIZE)
+    browse["total"] = total
+    context.user_data["browse"] = browse
+    context.user_data["items"], context.user_data["idx"] = items, 0
+    lines = [f"📄 {page + 1}/{pages}"]
+    kb = []
+    for item in items:
+        title = str(item.get("title") or "")
+        lines.append(f"• <b>{esc(title)}</b> — {esc(item.get('price') or '')} 📍{esc(item.get('area') or '')}")
+        kb.append([InlineKeyboardButton(title[:40] or "…", callback_data=f"browse_item:{item['id']}")])
+    nav = []
+    if page > 0:
+        nav.append(InlineKeyboardButton("⬅️", callback_data="browse_page:prev"))
+    if page < pages - 1:
+        nav.append(InlineKeyboardButton("➡️", callback_data="browse_page:next"))
+    if nav:
+        kb.append(nav)
+    kb.append([InlineKeyboardButton("🔙 الأقسام", callback_data="browse_cats")])
+    await safe_edit(update, "\n".join(lines), reply_markup=InlineKeyboardMarkup(kb))
+
+
+async def cb_browse_page(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = update.callback_query
+    browse = context.user_data.get("browse")
+    if not browse:
+        await query.answer()
+        return
+    browse["page"] = max(0, browse.get("page", 0) + (1 if query.data.endswith(":next") else -1))
+    await query.answer()
+    await show_page(update, context)
+
+
+async def cb_browse_item(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = update.callback_query
+    item_id = query.data.split(":", 1)[1]
+    items = context.user_data.get("items") or []
+    for idx, item in enumerate(items):
+        if str(item.get("id")) == item_id:
+            context.user_data["idx"] = idx
+            break
+    await query.answer()
+    await show_item(update, context)
+
+
 async def cb_browse_cat_selected(update: Update, context: ContextTypes.DEFAULT_TYPE):
     cid = int(parse_id(update.callback_query.data))
-    items = db.get_active_listings(cid)
+    items, total = db.get_active_listings_page(cid, page=0, page_size=PAGE_SIZE)
+    context.user_data["browse"] = {"cid": cid, "page": 0, "total": total}
     if not items:
         await cb_ack(update, "📭 لا توجد سلع نشطة في هذا القسم حالياً.", alert=True)
         return
     await cb_ack(update)
     context.user_data["items"], context.user_data["idx"] = items, 0
-    await show_item(update, context)
+    await show_page(update, context)
 
 async def cb_nav(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await cb_ack(update)
