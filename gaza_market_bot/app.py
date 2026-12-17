@@ -43,7 +43,8 @@ ARCHIVE_CHANNEL_ID = settings.archive_channel_id
 # الكاش
 # ---------------------------------------------------------------------------
 MEMORY_CACHE = {"categories": {"data": None, "time": 0}}
-CACHE_TTL = 30; PAGE_SIZE = 5  # listings per page
+CACHE_TTL = 30
+PAGE_SIZE = 5  # listings per page
 
 def invalidate_cache():
     MEMORY_CACHE["categories"]["data"] = None
@@ -672,6 +673,8 @@ def main():
     app.add_handler(CallbackQueryHandler(start_command, pattern="^main_menu$"))
     app.add_handler(CallbackQueryHandler(cb_browse_cats, pattern="^browse_cats$"))
     app.add_handler(CallbackQueryHandler(cb_browse_cat_selected, pattern="^brwcat_"))
+    app.add_handler(CallbackQueryHandler(cb_browse_page, pattern="^browse_page:"))
+    app.add_handler(CallbackQueryHandler(cb_browse_item, pattern="^browse_item:"))
     app.add_handler(CallbackQueryHandler(cb_nav, pattern="^nav_"))
     app.add_handler(CallbackQueryHandler(cb_mynav, pattern="^mynav_"))
     app.add_handler(CallbackQueryHandler(cb_my_listings, pattern="^my_listings$"))
