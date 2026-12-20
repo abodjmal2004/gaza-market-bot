@@ -361,6 +361,30 @@ def get_active_listings(category_id: Any = None, path: Optional[str] = None) -> 
     return rows or []
 
 
+def get_active_listings_page(category_id=None, page=0, page_size=5, path=None):
+    """Return (listings, total) for one page of active listings."""
+    page = max(0, page)
+    page_size = max(1, page_size)
+    where = "status = 'active'"
+    params = []
+    if category_id is not None:
+        where = "categoryId = ? AND " + where
+        params.append(category_id)
+    count_row, _ = db_query(
+        f"SELECT COUNT(*) AS total FROM listings WHERE {where}",
+        tuple(params),
+        fetch="one",
+        path=path,
+    )
+    total = int(count_row["total"]) if count_row else 0
+    rows, _ = db_query(
+        f"SELECT * FROM listings WHERE {where} ORDER BY id DESC LIMIT ? OFFSET ?",
+        (*params, page_size, page * page_size),
+        path=path,
+    )
+    return rows or [], total
+
+
 def get_user_listings(telegram_user_id: str, path: Optional[str] = None) -> list[dict]:
     rows, _ = db_query(
         "SELECT * FROM listings WHERE telegramUserId = ? AND status = 'active' ORDER BY id DESC",
