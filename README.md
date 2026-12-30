@@ -2,6 +2,8 @@
 
 # 🛒 Gaza Market Bot (Barter Hub Gaza)
 
+**English** · [العربية](README.ar.md)
+
 [![CI](https://github.com/abodjmal2004/gaza-market-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/abodjmal2004/gaza-market-bot/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/gaza-market-bot.svg)](https://pypi.org/project/gaza-market-bot/)
 [![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](https://www.python.org/)
